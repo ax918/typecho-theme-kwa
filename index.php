@@ -49,23 +49,24 @@ if ($showFeatured) {
             }
         }
     } elseif ($fallback === 'latest') {
-        $this->widget('Widget_Archive@cosolar_feat_latest', 'pageSize=' . $maxSlides . '&type=post')->to($fp);
-        while ($fp->next()) {
-            $slides[] = array(
-                'url' => $fp->permalink,
-                'title' => htmlspecialchars($fp->title),
-                'excerpt' => cosolar_excerpt($fp, 80),
-                'cover' => cosolar_featured_cover($fp),
-                'hasPostCover' => (isset($fp->fields->cover) && $fp->fields->cover) || (isset($fp->fields->thumb) && $fp->fields->thumb),
-                'postCover' => cosolar_cover($fp),
-                'author' => $fp->author ? htmlspecialchars($fp->author->screenName) : '',
-                'date' => date('Y-m-d', $fp->created),
-                'views' => cosolar_views($fp->cid),
-                'badge' => '最新发布',
-                'tags' => array(),
-            );
-        }
+    // 使用专用 Recent 组件，确保 pageSize 生效
+    $this->widget('Widget_Contents_Post_Recent@cosolar_feat_latest', 'pageSize=' . $maxSlides)->to($fp);
+    while ($fp->next()) {
+        $slides[] = array(
+            'url' => $fp->permalink,
+            'title' => htmlspecialchars($fp->title),
+            'excerpt' => cosolar_excerpt($fp, 80),
+            'cover' => cosolar_featured_cover($fp),
+            'hasPostCover' => (isset($fp->fields->cover) && $fp->fields->cover) || (isset($fp->fields->thumb) && $fp->fields->thumb),
+            'postCover' => cosolar_cover($fp),
+            'author' => $fp->author ? htmlspecialchars($fp->author->screenName) : '',
+            'date' => date('Y-m-d', $fp->created),
+            'views' => cosolar_views($fp->cid),
+            'badge' => '最新发布',
+            'tags' => array(),
+        );
     }
+}
     $slides = array_slice($slides, 0, $maxSlides);
 }
 ?>
